@@ -145,6 +145,7 @@ export default function Stage({ mail }: { mail: string }) {
 
     // Geometry facts filled in once the model loads
     const screenCenter = new THREE.Vector3()
+    let screenMesh: THREE.Mesh | undefined
     const screenNormal = new THREE.Vector3(0, 0, 1)
     const screenSize = new THREE.Vector2(1, 0.65)
     let hinge: THREE.Group | null = null
@@ -190,7 +191,6 @@ export default function Stage({ mail }: { mail: string }) {
     let ready = false
     let progress = 0
     let shown = 0
-    const fill = { value: 0 } // 0: project view, 1: screen fills the window
 
     const gltfLoader = new GLTFLoader()
     gltfLoader.setMeshoptDecoder(MeshoptDecoder)
@@ -225,6 +225,7 @@ export default function Stage({ mail }: { mail: string }) {
           return
         }
         screen.material = screenMat
+        screenMesh = screen
 
         const sBox = new THREE.Box3().setFromObject(screen)
         sBox.getCenter(screenCenter)
@@ -415,7 +416,6 @@ export default function Stage({ mail }: { mail: string }) {
     const heroCam = new THREE.Vector3()
     const heroLook = new THREE.Vector3()
     const endCam = new THREE.Vector3()
-    const fillCam = new THREE.Vector3()
     const moreCam = new THREE.Vector3()
     const moreLook = new THREE.Vector3()
     let heroX = 1.45
@@ -437,9 +437,7 @@ export default function Stage({ mail }: { mail: string }) {
       endCam.copy(screenCenter).addScaledVector(screenNormal, Math.max(fitW, fitH))
       if (!mobile) endCam.x -= screenSize.x * 0.3
       else endCam.y -= screenSize.x * 0.5
-      // Details view: the screen covers the whole window
       const cover = Math.min(screenSize.x / 2 / Math.tan(hfov / 2), screenSize.y / 2 / Math.tan(vfov / 2)) * 0.97
-      fillCam.copy(screenCenter).addScaledVector(screenNormal, cover)
       // "View more" end pose: the screen fills the window width with its top edge at the top of the window,
       // exactly where the real page starts. Narrow windows fall back to the centred cover pose.
       if (w / h >= CAP_W / CAP_H) {
@@ -507,9 +505,7 @@ export default function Stage({ mail }: { mail: string }) {
         camera.position.lerpVectors(base, moreCam, boost)
         look.lerp(moreLook, boost)
       } else {
-        const f = ease(fill.value)
-        camera.position.lerpVectors(base, fillCam, f)
-        look.lerp(screenCenter, f)
+        camera.position.copy(base)
       }
       camera.lookAt(look)
 
@@ -616,7 +612,7 @@ export default function Stage({ mail }: { mail: string }) {
       },
     })
 
-    // Details: fly into the screen, then hand over to the full-window page
+    // Details: the screenshot lifts off the laptop into the case study page
     let busy = false
     const onCanvasClick = () => {
       if (inWork) api.current?.open(shown)
@@ -667,7 +663,7 @@ export default function Stage({ mail }: { mail: string }) {
           },
         })
       },
-      // "View details": zoom into the laptop screen, then the project's case study page takes over
+      // "View details": the project's case study page opens around the screenshot
       open: (i) => {
         if (busy || !ready) return
         const slug = caseList.find((c) => c.client === projects[i].name)?.slug
@@ -679,21 +675,37 @@ export default function Stage({ mail }: { mail: string }) {
         sessionStorage.setItem('zyon-back', `${slug}|/#y${Math.round(window.scrollY)}`) // Back returns to this project
         const pre = new Image()
         pre.src = projects[i].image
-        pre.decode?.().catch(() => {})
-        gsap.to(fill, {
-          value: 1,
-          duration: 1.1,
-          ease: 'none',
-          onUpdate: () => (dirty = true),
-          onComplete: () => {
-            // The screenshot now fills the window: an identical full-window image bridges the page change
-            pre.className = 'handoff handoff-fade'
-            pre.setAttribute('aria-hidden', 'true')
-            pre.alt = ''
-            document.body.appendChild(pre)
-            requestAnimationFrame(() => requestAnimationFrame(() => router.push(path)))
-          },
-        })
+        // No zoom: the picture lifts off the laptop screen exactly where it is, and the case study page
+        // opens around it; Handoff then glides it into its place beside the title
+        const place = () => {
+          const cr = canvas.getBoundingClientRect()
+          let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+          if (screenMesh) {
+            scene.updateMatrixWorld(true)
+            // The display's own corners, as drawn this frame
+            const pos = screenMesh.geometry.getAttribute('position')
+            const p = new THREE.Vector3()
+            for (let k = 0; k < pos.count; k++) {
+              p.fromBufferAttribute(pos, k).applyMatrix4(screenMesh.matrixWorld).project(camera)
+              const x = cr.left + ((p.x + 1) / 2) * cr.width
+              const y = cr.top + ((1 - p.y) / 2) * cr.height
+              x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
+            }
+          }
+          if (!isFinite(x0)) { x0 = cr.left + cr.width * 0.4; x1 = cr.right - 40; y0 = cr.top + 80; y1 = cr.bottom - 80 }
+          // Behind the picture: the stage colour, which fades into the new page
+          const veil = document.createElement('div')
+          veil.className = 'handoff-veil'
+          veil.style.backgroundColor = getComputedStyle(stage).backgroundColor
+          document.body.appendChild(veil)
+          pre.className = 'handoff handoff-fade'
+          pre.setAttribute('aria-hidden', 'true')
+          pre.alt = ''
+          Object.assign(pre.style, { top: `${y0}px`, left: `${x0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px` })
+          document.body.appendChild(pre)
+          requestAnimationFrame(() => requestAnimationFrame(() => router.push(path)))
+        }
+        ;(pre.decode ? pre.decode() : Promise.resolve()).catch(() => {}).then(place)
       },
     }
     const ro = new ResizeObserver(() => {

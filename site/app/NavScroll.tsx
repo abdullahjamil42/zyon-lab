@@ -22,7 +22,7 @@ export default function NavScroll() {
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('nav-snap')))
       root.style.overflow = ''
       // A new page always starts at its top (the laptop zoom hands over from deep in the home page)
-      if (!window.location.hash) window.scrollTo(0, 0)
+      if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' })
     }
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.nav-links a'))
     const holder = document.querySelector<HTMLElement>('.nav-links')
