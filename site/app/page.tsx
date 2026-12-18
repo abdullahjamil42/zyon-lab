@@ -1,45 +1,37 @@
 import Stage from './Stage'
+import LogoFly from './LogoFly'
 import Split from './Split'
 import Motion from './Motion'
-import ThemeToggle from './ThemeToggle'
-import { site, services, steps, reasons, banner } from './content'
+import Link from 'next/link'
+import SiteFooter from './SiteFooter'
+import { serviceList, industryList, postList, faqHome } from './data'
+import { Sample, FaqList } from './ui'
+import Flashlight from './Flashlight'
+import { site, steps, reasons, banner } from './content'
 
 export default function Home() {
   const mail = `mailto:${site.email}?subject=${encodeURIComponent('New project')}`
   return (
     <>
-      <header className="nav">
-        <a href="#top" className="logo" aria-label="Zyon Lab home">
-          <span className="logo-img" role="img" aria-label="Zyon" />
-        </a>
-        <nav className="nav-links" aria-label="Main">
-          <a href="#work">Work</a>
-          <a href="#services">Services</a>
-          <a href="#process">Process</a>
-        </nav>
-        <ThemeToggle />
-        <a className="btn btn-sm" href={mail}>
-          Start a project
-        </a>
-      </header>
-
       <main id="top">
         <Stage mail={mail} />
 
         <section id="services" className="section">
-          <div className="wrap split">
-            <div className="split-head">
-              <Split text="What we build" />
-              <p className="lead" data-reveal>
-                Software that takes repeated work off your team, from a single agent to a full product.
-              </p>
-            </div>
-            <ul className="rows">
-              {services.map((s, i) => (
-                <li key={s.title} className="row" data-reveal>
-                  <span className="row-num">{String(i + 1).padStart(2, '0')}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.body}</p>
+          <div className="wrap">
+          <div className="blk-head">
+            <Split text="What we build" />
+            <p className="lead" data-reveal>
+              Software that takes repeated work off your team, from a single agent to a full product.
+            </p>
+          </div>
+            <ul className="cards cards-3">
+              {serviceList.map((s, i) => (
+                <li key={s.slug} data-reveal>
+                  <div className="card">
+                    <span className="card-num">{String(i + 1).padStart(2, '0')}</span>
+                    <h3>{s.title}</h3>
+                    <p>{s.summary}</p>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -60,6 +52,27 @@ export default function Home() {
             ))}
           </div>
         </div>
+
+        <section id="industries" className="section">
+          <div className="wrap">
+          <div className="blk-head">
+            <Split text="Who we build for" />
+            <p className="lead" data-reveal>
+              Small and mid-sized businesses where the same problems come up again and again.
+            </p>
+          </div>
+            <ul className="cards cards-3">
+              {industryList.map((i) => (
+                <li key={i.slug} data-reveal>
+                  <div className="card">
+                    <h3>{i.title}</h3>
+                    <p>{i.summary}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
         <section id="process" className="process">
           <div className="wrap process-head">
@@ -88,19 +101,63 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section">
-          <div className="wrap split">
-            <div className="split-head">
-              <Split text="Why work with us" />
-            </div>
-            <ul className="rows">
-              {reasons.map((r) => (
-                <li key={r.title} className="row row-plain" data-reveal>
-                  <h3>{r.title}</h3>
-                  <p>{r.body}</p>
+        <section id="blog" className="section">
+          <div className="wrap">
+          <div className="blk-head">
+            <Split text="From the blog" />
+            <p className="lead" data-reveal>
+              Short notes on scoping, building and running AI systems.
+            </p>
+            <Link className="btn" href="/blog" data-reveal>
+              View all
+            </Link>
+          </div>
+            <ul className="cards cards-3">
+              {postList.slice(0, 3).map((p) => (
+                <li key={p.slug} data-reveal>
+                  <Link href={`/blog/${p.slug}`} className="card card-link">
+                    <span className="card-kind">
+                      {p.date} · {p.read} <Sample />
+                    </span>
+                    <h3>{p.title}</h3>
+                    <p>{p.summary}</p>
+                    <span className="card-more">Read</span>
+                  </Link>
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section id="about" className="section">
+          <div className="wrap">
+          <div className="blk-head">
+            <Split text="Why work with us" />
+            <p className="lead" data-reveal>
+              A small team, the same people from first call to launch.
+            </p>
+          </div>
+            <ul className="cards cards-3">
+              {reasons.map((r) => (
+                <li key={r.title} data-reveal>
+                  <div className="card">
+                    <h3>{r.title}</h3>
+                    <p>{r.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="faq" className="section">
+          <div className="wrap">
+            <div className="blk-head">
+              <Split text="Common questions" />
+            </div>
+            <div data-reveal>
+              <FaqList items={faqHome} />
+            </div>
           </div>
         </section>
 
@@ -116,28 +173,19 @@ export default function Home() {
               </a>
             </div>
           </div>
-          <div className="wordmark" aria-hidden="true">
-            {'Zyon Lab'.split('').map((c, i) => (
-              <span className="ch" key={i}>
-                {c === ' ' ? '\u00a0' : c}
-              </span>
+          <div className="wordmark-wrap" aria-hidden="true">
+            {['wordmark', 'wordmark wordmark-lit'].map((cls) => (
+              <div className={cls} key={cls}>
+                <span className="footer-logo" />
+              </div>
             ))}
           </div>
-          <footer className="wrap">
-            <div className="footer">
-              <span>© 2026 Zyon Lab</span>
-              <span>
-                MacBook model by{' '}
-                <a href="https://sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4">
-                  jackbaeten
-                </a>
-                , <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
-              </span>
-            </div>
-          </footer>
+          <SiteFooter />
         </section>
       </main>
       <Motion />
+      <Flashlight />
+      <LogoFly />
     </>
   )
 }

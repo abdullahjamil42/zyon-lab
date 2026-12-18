@@ -9,6 +9,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js'
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useRouter } from 'next/navigation'
 import { projects } from './content'
 
 // Scroll timeline across the pinned stage (0 to 1)
@@ -16,6 +17,14 @@ const HERO_OUT = 0.1 // hero text starts to leave
 const ZOOM_END = 0.34 // camera has arrived at the screen
 const OPEN_START = 0.015 // lid starts to open
 const OPEN_END = 0.22 // lid fully open
+const WORK_END = 0.72 // last project done: camera pulls back, the screen shows the catalogue
+const MORE_IN = 0.8 // pulled back: "see more of our work" on the left, the catalogue on the screen
+const CLOSE_START = 0.9 // lid closes and the maroon gives way to the page colour
+const CATALOGUE = { light: '/work/catalogue-light.webp', dark: '/work/catalogue-dark.webp' }
+// The catalogue capture: the real page at 1905 px wide (a 1920 window less its scrollbar), cut to the screen's shape
+export const CAP_W = 1905
+export const CAP_H = 1230
+const OVERSCAN = 0.97 // the screen ends just past the window edges, so no bezel shows
 const LID_CLOSED = 1.9 // radians from the open pose to shut (checked in a render)
 // Stage background: start colour and zoomed-in colour, per theme
 const THEME = {
@@ -36,7 +45,9 @@ export default function Stage({ mail }: { mail: string }) {
   const heroRef = useRef<HTMLDivElement>(null)
   const workRef = useRef<HTMLDivElement>(null)
   const glowRef = useRef<HTMLDivElement>(null)
-  const api = useRef<{ open: (i: number) => void; close: () => void } | null>(null)
+  const moreRef = useRef<HTMLDivElement>(null)
+  const router = useRouter()
+  const api = useRef<{ open: (i: number) => void; close: () => void; more: () => void } | null>(null)
   const [active, setActive] = useState(0)
   const [failed, setFailed] = useState(false)
   const [detail, setDetail] = useState<number | null>(null)
@@ -47,6 +58,7 @@ export default function Stage({ mail }: { mail: string }) {
     const canvas = canvasRef.current!
     const pin = stage.querySelector<HTMLElement>('.stage-pin')!
     let inWork = false
+    let inMore = false
     gsap.registerPlugin(ScrollTrigger)
     gsap.ticker.lagSmoothing(0) // keep tweens on real time on slow devices
     window.scrollTo(0, 0)
@@ -106,6 +118,15 @@ export default function Stage({ mail }: { mail: string }) {
       t.anisotropy = renderer.capabilities.getMaxAnisotropy()
       return t
     })
+    const catTex = (['light', 'dark'] as const).map((k) => {
+      const t = loader.load(CATALOGUE[k], () => (dirty = true))
+      t.flipY = true
+      t.colorSpace = THREE.SRGBColorSpace
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy()
+      return t
+    })
+    const texAt = (i: number) => (i < projects.length ? textures[i] : catTex[isDark() ? 1 : 0])
+    const toMore = { value: 0 } // clicking "View more" swings the laptop to face the camera
     const uniforms = { uA: { value: textures[0] }, uB: { value: textures[0] }, uMix: { value: 0 } }
     const screenMat = new THREE.ShaderMaterial({
       uniforms,
@@ -396,6 +417,8 @@ export default function Stage({ mail }: { mail: string }) {
     const heroLook = new THREE.Vector3()
     const endCam = new THREE.Vector3()
     const fillCam = new THREE.Vector3()
+    const moreCam = new THREE.Vector3()
+    const moreLook = new THREE.Vector3()
     let heroX = 1.45
     let mobile = false
 
@@ -418,6 +441,18 @@ export default function Stage({ mail }: { mail: string }) {
       // Details view: the screen covers the whole window
       const cover = Math.min(screenSize.x / 2 / Math.tan(hfov / 2), screenSize.y / 2 / Math.tan(vfov / 2)) * 0.97
       fillCam.copy(screenCenter).addScaledVector(screenNormal, cover)
+      // "View more" end pose: the screen fills the window width with its top edge at the top of the window,
+      // exactly where the real page starts. Narrow windows fall back to the centred cover pose.
+      if (w / h >= CAP_W / CAP_H) {
+        const d = (screenSize.x / 2 / Math.tan(hfov / 2)) * OVERSCAN
+        const halfView = d * Math.tan(vfov / 2)
+        const up = new THREE.Vector3().crossVectors(screenNormal, new THREE.Vector3(1, 0, 0)).normalize()
+        moreLook.copy(screenCenter).addScaledVector(up, screenSize.y / 2 - halfView)
+        moreCam.copy(moreLook).addScaledVector(screenNormal, d)
+      } else {
+        moreLook.copy(screenCenter)
+        moreCam.copy(screenCenter).addScaledVector(screenNormal, cover)
+      }
 
       const heroDist = mobile ? 14 : 8.6
       heroCam.set(0, 2.1, heroDist)
@@ -448,8 +483,14 @@ export default function Stage({ mail }: { mail: string }) {
       if (!dirty) return
       dirty = false
 
-      const z = ease(clamp01((progress - HERO_OUT) / (ZOOM_END - HERO_OUT)))
-      const open = ease(clamp01((progress - OPEN_START) / (OPEN_END - OPEN_START)))
+      const zIn = ease(clamp01((progress - HERO_OUT) / (ZOOM_END - HERO_OUT)))
+      const zOut = ease(clamp01((progress - WORK_END) / (MORE_IN - WORK_END)))
+      const shut = ease(clamp01((progress - CLOSE_START) / (1 - CLOSE_START)))
+      const boost = toMore.value
+      // z: camera and pose (pulls back after the projects); zc: colour (stays maroon until the lid closes)
+      const z = Math.max(zIn * (1 - zOut), boost)
+      const zc = Math.max(zIn * (1 - ease(clamp01((progress - CLOSE_START) / (0.97 - CLOSE_START)))), boost)
+      const open = ease(clamp01((progress - OPEN_START) / (OPEN_END - OPEN_START))) * (1 - shut * (1 - boost))
       if (glowLight) glowLight.intensity = (dark ? 3 : 3) * open // screen light only when open
       if (hinge) hinge.rotation.x = LID_CLOSED * (1 - open) // closed on the landing page, opens on scroll, both themes
 
@@ -463,19 +504,24 @@ export default function Stage({ mail }: { mail: string }) {
       endLook.copy(endCam).addScaledVector(screenNormal, -1)
       base.lerpVectors(heroCam, endCam, z)
       look.lerpVectors(heroLook, endLook, z)
-      const f = ease(fill.value)
-      camera.position.lerpVectors(base, fillCam, f)
-      look.lerp(screenCenter, f)
+      if (boost > 0) {
+        camera.position.lerpVectors(base, moreCam, boost)
+        look.lerp(moreLook, boost)
+      } else {
+        const f = ease(fill.value)
+        camera.position.lerpVectors(base, fillCam, f)
+        look.lerp(screenCenter, f)
+      }
       camera.lookAt(look)
 
-      if (glowRef.current) glowRef.current.style.opacity = String(1 - z)
+      if (glowRef.current) glowRef.current.style.opacity = String(1 - zc)
       const t = dark ? THEME.dark : THEME.light
-      const bg = '#' + t.start.clone().lerp(t.end, z).getHexString()
+      const bg = '#' + t.start.clone().lerp(t.end, zc).getHexString()
       if (scene.fog) (scene.fog as THREE.Fog).color.set(bg)
       if (fadeMat) fadeMat.color.set(bg)
       if (!dark && mirrorColor) {
         // Light mode: the reflection and shadow melt away as the stage zooms into the projects
-        const k = 1 - z
+        const k = 1 - zc
         mirrorColor.setRGB(0.25 * k + 0.0 * (1 - k), 0.25 * k, 0.25 * k)
         ;(shadowFloor.material as THREE.ShadowMaterial).opacity = 0.18 * k
       }
@@ -515,7 +561,7 @@ export default function Stage({ mail }: { mail: string }) {
       onUpdate: (self) => {
         progress = self.progress
         dirty = true
-        stageDark = progress > (HERO_OUT + ZOOM_END) / 2 && progress < 0.995
+        stageDark = progress > (HERO_OUT + ZOOM_END) / 2 && progress < CLOSE_START + 0.05
         setNav()
         const hero = heroRef.current
         const work = workRef.current
@@ -525,23 +571,36 @@ export default function Stage({ mail }: { mail: string }) {
           hero.style.transform = `translateY(${-24 * t}px)`
           hero.style.visibility = t >= 1 ? 'hidden' : 'visible'
         }
-        inWork = progress > ZOOM_END - 0.01 && progress < 0.995
-        pin.classList.toggle('is-clickable', inWork)
+        inWork = progress > ZOOM_END - 0.01 && progress < WORK_END
+        const more = moreRef.current
+        const m =
+          clamp01((progress - WORK_END - 0.04) / (MORE_IN - WORK_END - 0.04)) *
+          (1 - clamp01((progress - CLOSE_START) / 0.04))
+        inMore = m > 0.5
+        if (more) {
+          more.style.opacity = String(m)
+          more.style.transform = `translateY(${(1 - m) * 16}px)`
+          more.style.visibility = m <= 0 ? 'hidden' : 'visible'
+        }
+        pin.classList.toggle('is-clickable', inWork || inMore)
         if (work) {
           const t = clamp01((progress - ZOOM_END + 0.04) / 0.06)
-          work.style.opacity = String(t)
+          work.style.opacity = String(t * (1 - clamp01((progress - WORK_END) / 0.03)))
           work.style.visibility = t <= 0 ? 'hidden' : 'visible'
         }
-        const idx = Math.min(
-          projects.length - 1,
-          Math.max(0, Math.floor(((progress - ZOOM_END) / (1 - ZOOM_END)) * projects.length)),
-        )
+        const idx =
+          progress >= WORK_END
+            ? projects.length
+            : Math.min(
+                projects.length - 1,
+                Math.max(0, Math.floor(((progress - ZOOM_END) / (WORK_END - ZOOM_END)) * projects.length)),
+              )
         if (idx !== shown) {
           shown = idx
-          setActive(idx)
+          setActive(Math.min(idx, projects.length - 1))
           gsap.killTweensOf(uniforms.uMix)
           uniforms.uA.value = uniforms.uMix.value > 0.5 ? uniforms.uB.value : uniforms.uA.value
-          uniforms.uB.value = textures[idx]
+          uniforms.uB.value = texAt(idx)
           uniforms.uMix.value = 0
           gsap.to(uniforms.uMix, {
             value: 1,
@@ -549,7 +608,7 @@ export default function Stage({ mail }: { mail: string }) {
             ease: 'power2.out',
             onUpdate: () => (dirty = true),
             onComplete: () => {
-              uniforms.uA.value = textures[idx]
+              uniforms.uA.value = texAt(idx)
               uniforms.uMix.value = 0
               dirty = true
             },
@@ -562,6 +621,7 @@ export default function Stage({ mail }: { mail: string }) {
     let busy = false
     const onCanvasClick = () => {
       if (inWork) api.current?.open(shown)
+      else if (inMore) api.current?.more()
     }
     canvas.addEventListener('click', onCanvasClick)
     const lock = (on: boolean) => {
@@ -570,6 +630,44 @@ export default function Stage({ mail }: { mail: string }) {
       document.documentElement.classList.toggle('detail-open', on) // nav glides away with the zoom
     }
     api.current = {
+      // "View more": the laptop turns to the camera, the screen fills the window, then the real catalogue takes over
+      more: () => {
+        if (busy || !ready) return
+        busy = true
+        lock(true)
+        const src = CATALOGUE[isDark() ? 'dark' : 'light']
+        router.prefetch('/work')
+        sessionStorage.setItem('zyon-more', '1')
+        const pre = new Image() // decoded ahead, so the handoff image paints on its first frame
+        pre.src = src
+        pre.decode?.().catch(() => {})
+        // One eased value drives the turn and the zoom together, so the camera never slows and restarts
+        gsap.to(toMore, {
+          value: 1,
+          duration: 1.9,
+          ease: 'power2.inOut',
+          onUpdate: () => (dirty = true),
+          onComplete: () => {
+            // The screen now fills the window: an identical image takes over and stays across the page change
+            // Attached directly (not through React) so it is on screen in this very frame
+            // Same size and place as the screen in the 3D frame
+            const W = window.innerWidth
+            const H = window.innerHeight
+            const wide = W / H >= CAP_W / CAP_H
+            const s0 = wide ? W / CAP_W / OVERSCAN : Math.max(W / CAP_W, H / CAP_H) / OVERSCAN
+            const ty = wide ? 0 : H / 2 - (CAP_H * s0) / 2
+            pre.className = 'handoff'
+            pre.setAttribute('aria-hidden', 'true')
+            pre.alt = ''
+            pre.style.width = `${CAP_W}px`
+            pre.style.height = `${CAP_H}px`
+            pre.style.transform = `translate(-50%, ${ty}px) scale(${s0})`
+            document.body.appendChild(pre)
+            // Change page only after the image has painted
+            requestAnimationFrame(() => requestAnimationFrame(() => router.push('/work')))
+          },
+        })
+      },
       open: (i) => {
         if (busy || !ready) return
         busy = true
@@ -611,7 +709,7 @@ export default function Stage({ mail }: { mail: string }) {
 
     const ro = new ResizeObserver(() => {
       layout()
-      ScrollTrigger.refresh()
+      if (!busy) ScrollTrigger.refresh() // never re-measure mid-zoom
     })
     ro.observe(canvas)
 
@@ -628,6 +726,7 @@ export default function Stage({ mail }: { mail: string }) {
       renderer.dispose()
       pmrem.dispose()
       textures.forEach((t) => t.dispose())
+      catTex.forEach((t) => t.dispose())
       lock(false)
     }
   }, [])
@@ -636,8 +735,8 @@ export default function Stage({ mail }: { mail: string }) {
   const d = detail === null ? null : projects[detail]
   return (
     <section ref={stageRef} className="stage" aria-label="Introduction and work">
-      {/* Anchor where the camera has reached the screen: stage height 500vh, pin 100vh */}
-      <span id="work" className="work-anchor" style={{ top: `${ZOOM_END * 400 + 2}vh` }} />
+      {/* Anchor where the camera has reached the screen: stage height 700vh, pin 100vh */}
+      <span id="work" className="work-anchor" style={{ top: `${ZOOM_END * 600 + 2}vh` }} />
       <div className="stage-pin">
         <div ref={glowRef} className="stage-glow" aria-hidden="true" />
         {failed ? (
@@ -698,6 +797,18 @@ export default function Stage({ mail }: { mail: string }) {
               <a className="btn-text btn-text-light" href={p.url} target="_blank" rel="noreferrer">
                 Open the live app
               </a>
+            </div>
+          </div>
+        </div>
+        <div ref={moreRef} className="more wrap" style={{ opacity: 0, visibility: 'hidden' }}>
+          <div className="more-text">
+            <p className="counter">All work</p>
+            <h2>Want to see more of our work?</h2>
+            <p className="work-summary">Every project and case study in one place, with what we built and how.</p>
+            <div className="work-actions">
+              <button type="button" className="btn btn-light btn-sm" onClick={() => api.current?.more()}>
+                View more
+              </button>
             </div>
           </div>
         </div>

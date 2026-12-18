@@ -51,15 +51,6 @@ export default function Motion() {
           start: 'top 90%',
           onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }),
         })
-
-        // Footer wordmark: letters rise from below the edge
-        gsap.from('.wordmark .ch', {
-          yPercent: 100,
-          duration: 1.2,
-          ease: 'power4.out',
-          stagger: 0.05,
-          scrollTrigger: { trigger: '.wordmark', start: 'top 98%' },
-        })
       }
 
       // Banner: steady drift that speeds up, leans and reverses with the scroll

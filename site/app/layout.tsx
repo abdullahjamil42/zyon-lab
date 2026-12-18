@@ -1,15 +1,19 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import SiteNav from './SiteNav'
+import NavScroll from './NavScroll'
+import Handoff from './Handoff'
 
 export const metadata: Metadata = {
   title: 'Zyon Lab | AI agents and web apps',
+  metadataBase: new URL('https://zyonlab.com'),
   description:
     'Zyon Lab builds AI agents, voice assistants and web apps for businesses, and stays on after launch.',
 }
 
 // Fonts load in the browser, so builds never wait on the network
 const fonts =
-  'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono&display=swap'
+  'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono&family=Anton&display=swap'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -26,7 +30,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <NavScroll />
+        <Handoff />
+        <SiteNav />
+        {children}
+      </body>
     </html>
   )
 }

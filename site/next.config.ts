@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next'
 
 // Static export: the site is plain files and can be hosted anywhere
-const nextConfig: NextConfig = { output: 'export' }
+const nextConfig: NextConfig = { output: 'export', trailingSlash: true }
 
 export default nextConfig
