@@ -1482,10 +1482,29 @@ html.is-theme-wiping::view-transition-new(root) {
   transform: translateY(-4px);
   box-shadow: 0 12px 28px -16px rgba(40, 4, 10, 0.35);
 }
+/* Dark mode: the same beige, with maroon text so it stays readable */
 [data-theme='dark'] .card:hover {
-  background: rgba(215, 192, 169, 0.08);
-  border-color: rgba(215, 192, 169, 0.24);
-  box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.6);
+  background: rgba(215, 192, 169, 0.92);
+  border-color: rgba(215, 192, 169, 0.9);
+  box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.7);
+}
+.card h3,
+.card p,
+.card-num,
+.card-kind,
+.card-more {
+  transition: color 350ms var(--ease);
+}
+[data-theme='dark'] .card:hover h3,
+[data-theme='dark'] .card:hover .card-more {
+  color: #3c030a;
+}
+[data-theme='dark'] .card:hover p {
+  color: rgba(60, 3, 10, 0.78);
+}
+[data-theme='dark'] .card:hover .card-num,
+[data-theme='dark'] .card:hover .card-kind {
+  color: rgba(60, 3, 10, 0.6);
 }
 .card-more::after {
   display: inline-block;
