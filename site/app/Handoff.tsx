@@ -32,11 +32,29 @@ export default function Handoff() {
       if (gone) return
       requestAnimationFrame(() => {
         if (cover.classList.contains('handoff-fade')) {
-          // Project zoom: the page opens on the same full-window screenshot. Settle the 3% overscan, then dissolve.
-          cover.classList.add('settle')
-          cover.style.transform = 'scale(1)'
-          timers.push(setTimeout(() => cover.classList.add('out'), 650))
-          timers.push(setTimeout(() => cover.remove(), 1150))
+          // Project zoom: the full-window screenshot glides into its place on the page (right of the title),
+          // lands exactly on the identical image there, then disappears
+          const target = document.querySelector<HTMLImageElement>('.case-shot img')
+          if (!target) {
+            cover.classList.add('out')
+            timers.push(setTimeout(() => cover.remove(), 600))
+            return
+          }
+          const r = target.getBoundingClientRect()
+          target.style.visibility = 'hidden' // one image in flight, not two
+          cover.classList.add('fly')
+          cover.style.top = `${r.top}px`
+          cover.style.left = `${r.left}px`
+          cover.style.width = `${r.width}px`
+          cover.style.height = `${r.height}px`
+          cover.style.borderRadius = '14px'
+          cover.style.transform = 'none'
+          timers.push(
+            setTimeout(() => {
+              target.style.visibility = ''
+              cover.remove()
+            }, 950),
+          )
           return
         }
         const fit = Math.min(1, window.innerWidth / CAP_W)

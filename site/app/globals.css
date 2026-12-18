@@ -2083,7 +2083,7 @@ html {
 
 /* Zoom into a project: its screenshot fills the window, then dissolves into the case study page */
 .handoff-fade {
-  inset: 0;
+  top: 0;
   left: 0;
   width: 100%;
   height: 100%;
@@ -2092,13 +2092,43 @@ html {
   transform: scale(1.031); /* the 3D screen ends 3% past the window edges */
 }
 
-.case-cover {
-  height: 100vh;
-  margin-top: -116px; /* .page leaves room for the nav; the cover starts at the very top */
+/* Case study first screen: text on the left, the screenshot takes the larger right side */
+.case-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 56px;
+  width: min(1520px, calc(100% - 64px));
+  min-height: calc(100vh - 116px);
+  margin: 0 auto;
+  padding: 24px 0 64px;
 }
-.case-cover img {
+.case-hero h1 {
+  margin-top: 8px;
+  font-size: clamp(34px, 3.2vw, 54px);
+  line-height: 1.05;
+}
+.case-hero .plead {
+  font-size: 18px;
+}
+.case-shot img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 30px 60px -30px rgba(40, 4, 10, 0.45);
+}
+@media (max-width: 900px) {
+  .case-hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    min-height: 0;
+    width: calc(100% - 40px);
+  }
+}
+
+.handoff-fade.fly {
+  transition: top 900ms cubic-bezier(0.65, 0, 0.35, 1), left 900ms cubic-bezier(0.65, 0, 0.35, 1),
+    width 900ms cubic-bezier(0.65, 0, 0.35, 1), height 900ms cubic-bezier(0.65, 0, 0.35, 1),
+    border-radius 900ms cubic-bezier(0.65, 0, 0.35, 1), transform 900ms cubic-bezier(0.65, 0, 0.35, 1);
 }

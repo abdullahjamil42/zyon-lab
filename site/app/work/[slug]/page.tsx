@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { PageHero, Section, PageEnd, Checks, Sample } from '../../ui'
+import { PageHero, Section, PageEnd, Checks, Sample, Crumbs } from '../../ui'
 import { caseList } from '../../data'
 
 export function generateStaticParams() {
@@ -23,25 +23,34 @@ export default async function Case({ params }: { params: Promise<{ slug: string 
   const next = caseList[(idx + 1) % caseList.length]
   return (
     <main className="page">
-      {c.image && (
-        // First screen: the same screenshot the laptop zooms into, filling the window, so the hand-over is seamless
-        <div className="case-cover">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={c.image} alt={`${c.client} screenshot`} />
-        </div>
+      {c.image ? (
+        // First screen: text on the left, the screenshot (the same image as on the laptop) on the right
+        <header className="case-hero">
+          <div className="case-hero-text">
+            <Crumbs items={[{ href: '/work', label: 'Our work' }, { label: c.client }]} />
+            <p className="eyebrow">{c.kind}</p>
+            <h1>{c.title}</h1>
+            <p className="plead">{c.summary}</p>
+          </div>
+          <div className="case-shot">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={c.image} alt={`${c.client} screenshot`} />
+          </div>
+        </header>
+      ) : (
+        <PageHero
+          eyebrow={c.kind}
+          title={c.title}
+          lead={c.summary}
+          crumbs={[{ href: '/work', label: 'Our work' }, { label: 'Case study' }]}
+        >
+          {c.sample && (
+            <p className="note">
+              <Sample /> Placeholder case study. Replace it with a real project.
+            </p>
+          )}
+        </PageHero>
       )}
-      <PageHero
-        eyebrow={c.kind}
-        title={c.title}
-        lead={c.summary}
-        crumbs={[{ href: '/work', label: 'Our work' }, { label: c.client === 'Client name' ? 'Case study' : c.client }]}
-      >
-        {c.sample && (
-          <p className="note">
-            <Sample /> Placeholder case study. Replace it with a real project.
-          </p>
-        )}
-      </PageHero>
       <Section>
         {!c.image && (
           <div className="case-media">
