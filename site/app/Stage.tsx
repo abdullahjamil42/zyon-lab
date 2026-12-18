@@ -157,7 +157,7 @@ export default function Stage({ mail }: { mail: string }) {
       tintMat.alphaMap = dark ? darkAlpha : lightAlpha
       tintMat.needsUpdate = true
       glowLight.color.set(dark ? '#e6c9a6' : '#fff1e0')
-      glowLight.intensity = dark ? 6 : 3
+      glowLight.intensity = dark ? 3 : 3
       spotLight.intensity = dark ? 120 : 90
       scene.environmentIntensity = dark ? 0.18 : 0.7
       scene.fog = dark ? new THREE.Fog('#140306', 7, 15) : null
@@ -323,7 +323,7 @@ export default function Stage({ mail }: { mail: string }) {
         spot.shadow.mapSize.set(2048, 2048)
         spot.shadow.radius = 6
         RectAreaLightUniformsLib.init()
-        const glow = new THREE.RectAreaLight('#e6c9a6', 6, 2.9, 1.8)
+        const glow = new THREE.RectAreaLight('#e6c9a6', 3, 2.9, 1.8)
         glow.position.copy(screenCenter).add(new THREE.Vector3(0, 0.1, 0.25))
         glow.lookAt(screenCenter.x, floorY, screenCenter.z + 3)
         glowLight = glow
@@ -450,7 +450,7 @@ export default function Stage({ mail }: { mail: string }) {
 
       const z = ease(clamp01((progress - HERO_OUT) / (ZOOM_END - HERO_OUT)))
       const open = ease(clamp01((progress - OPEN_START) / (OPEN_END - OPEN_START)))
-      if (glowLight) glowLight.intensity = (dark ? 6 : 3) * open // screen light only when open
+      if (glowLight) glowLight.intensity = (dark ? 3 : 3) * open // screen light only when open
       if (hinge) hinge.rotation.x = LID_CLOSED * (1 - open) // closed on the landing page, opens on scroll, both themes
 
       const still = 1 - z
