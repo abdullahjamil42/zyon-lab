@@ -671,33 +671,6 @@ button.btn-light {
 }
 
 /* Loader: maroon curtain with a counter while the model streams in */
-.loader {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: 32px;
-  background: var(--maroon);
-  color: var(--cream);
-  transition: transform 1000ms cubic-bezier(0.76, 0, 0.24, 1) 100ms;
-}
-.loader.done {
-  transform: translateY(-100%);
-  pointer-events: none;
-}
-.loader-name {
-  font-size: 20px;
-  font-weight: 500;
-}
-.loader-count {
-  font-family: var(--font-mono), monospace;
-  font-size: clamp(72px, 14vw, 220px);
-  line-height: 0.8;
-  font-variant-numeric: tabular-nums;
-  color: var(--cream);
-}
 
 /* Cursor */
 .cursor {
@@ -863,9 +836,6 @@ button.btn-light {
   }
   .process-bar {
     display: none;
-  }
-  .loader {
-    padding: 20px;
   }
 }
 
@@ -1089,4 +1059,9 @@ html.is-theme-wiping::view-transition-new(root) {
   background: currentColor;
   -webkit-mask: url('/zyon-mark.png') center / contain no-repeat;
   mask: url('/zyon-mark.png') center / contain no-repeat;
+}
+
+.stage-canvas {
+  opacity: 0;
+  transition: opacity 700ms var(--ease);
 }

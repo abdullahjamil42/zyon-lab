@@ -41,8 +41,6 @@ export default function Stage({ mail }: { mail: string }) {
   const [failed, setFailed] = useState(false)
   const [detail, setDetail] = useState<number | null>(null)
   const [overlayOn, setOverlayOn] = useState(false)
-  const [pct, setPct] = useState(0)
-  const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     const stage = stageRef.current!
@@ -52,18 +50,14 @@ export default function Stage({ mail }: { mail: string }) {
     gsap.registerPlugin(ScrollTrigger)
     gsap.ticker.lagSmoothing(0) // keep tweens on real time on slow devices
     window.scrollTo(0, 0)
-    document.documentElement.style.overflow = 'hidden'
+    // No loading screen: the page is usable at once, the hero text rises in, and the laptop fades in when ready
+    document.documentElement.classList.add('is-loaded')
     let done = false
     const finish = () => {
       if (done) return
       done = true
-      setPct(100)
-      setTimeout(() => {
-        document.documentElement.style.overflow = ''
-        document.documentElement.classList.add('is-loaded')
-        setLoaded(true)
-        ScrollTrigger.refresh()
-      }, 350)
+      canvas.style.opacity = '1'
+      ScrollTrigger.refresh()
     }
     const safety = setTimeout(finish, 12000)
 
@@ -390,9 +384,7 @@ export default function Stage({ mail }: { mail: string }) {
         layout()
         finish()
       },
-      (xhr) => {
-        if (xhr.total) setPct(Math.min(99, Math.round((xhr.loaded / xhr.total) * 100)))
-      },
+      undefined,
       () => {
         setFailed(true)
         finish()
@@ -644,10 +636,6 @@ export default function Stage({ mail }: { mail: string }) {
   const d = detail === null ? null : projects[detail]
   return (
     <section ref={stageRef} className="stage" aria-label="Introduction and work">
-      <div className={`loader${loaded ? ' done' : ''}`} aria-hidden="true">
-        <span className="loader-name">Zyon Lab</span>
-        <span className="loader-count">{String(pct).padStart(3, '0')}</span>
-      </div>
       {/* Anchor where the camera has reached the screen: stage height 500vh, pin 100vh */}
       <span id="work" className="work-anchor" style={{ top: `${ZOOM_END * 400 + 2}vh` }} />
       <div className="stage-pin">
