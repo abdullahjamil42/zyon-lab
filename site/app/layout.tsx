@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Apply the saved theme before first paint */}
         <script
           dangerouslySetInnerHTML={{
-            __html: "var d=document.documentElement;d.dataset.theme='dark';try{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t}catch(e){}",
+            __html: "var d=document.documentElement;d.dataset.theme='light';try{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t}catch(e){}",
           }}
         />
       </head>
