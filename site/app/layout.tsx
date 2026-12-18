@@ -1,0 +1,32 @@
+import type { Metadata } from 'next'
+import './globals.css'
+
+export const metadata: Metadata = {
+  title: 'Zyon Lab | AI agents and web apps',
+  description:
+    'Zyon Lab builds AI agents, voice assistants and web apps for businesses, and stays on after launch.',
+}
+
+// Fonts load in the browser, so builds never wait on the network
+const fonts =
+  'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono&display=swap'
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link rel="stylesheet" href={fonts} />
+        {/* Apply the saved theme before first paint */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "var d=document.documentElement;d.dataset.theme='dark';try{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t}catch(e){}",
+          }}
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  )
+}
