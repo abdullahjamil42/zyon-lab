@@ -31,6 +31,14 @@ export default function Handoff() {
     Promise.race([ready, timeout]).then(() => {
       if (gone) return
       requestAnimationFrame(() => {
+        if (cover.classList.contains('handoff-fade')) {
+          // Project zoom: the page opens on the same full-window screenshot. Settle the 3% overscan, then dissolve.
+          cover.classList.add('settle')
+          cover.style.transform = 'scale(1)'
+          timers.push(setTimeout(() => cover.classList.add('out'), 650))
+          timers.push(setTimeout(() => cover.remove(), 1150))
+          return
+        }
         const fit = Math.min(1, window.innerWidth / CAP_W)
         cover.classList.add('settle')
         cover.style.transform = `translate(-50%, 0px) scale(${fit})`

@@ -102,7 +102,9 @@ export default function NavScroll() {
     const goTo = (hash: string, instant = false) => {
       let y = 0
       const stage = document.querySelector<HTMLElement>('.stage')
-      if (hash === '#more' && stage) {
+      if (/^#y\d+$/.test(hash)) {
+        y = Number(hash.slice(2)) // an exact spot, saved before leaving (the project the visitor opened)
+      } else if (hash === '#more' && stage) {
         // The "want to see more" screen: a fixed point in the laptop's scroll timeline
         const r = stage.getBoundingClientRect()
         y = r.top + window.scrollY + MORE_AT * (r.height - window.innerHeight)

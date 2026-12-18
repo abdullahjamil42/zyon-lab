@@ -23,6 +23,13 @@ export default async function Case({ params }: { params: Promise<{ slug: string 
   const next = caseList[(idx + 1) % caseList.length]
   return (
     <main className="page">
+      {c.image && (
+        // First screen: the same screenshot the laptop zooms into, filling the window, so the hand-over is seamless
+        <div className="case-cover">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={c.image} alt={`${c.client} screenshot`} />
+        </div>
+      )}
       <PageHero
         eyebrow={c.kind}
         title={c.title}
@@ -36,14 +43,11 @@ export default async function Case({ params }: { params: Promise<{ slug: string 
         )}
       </PageHero>
       <Section>
-        <div className="case-media">
-          {c.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={c.image} alt={`${c.client} screenshot`} />
-          ) : (
+        {!c.image && (
+          <div className="case-media">
             <div className="ph ph-lg" aria-hidden="true" />
-          )}
-        </div>
+          </div>
+        )}
         <dl className="meta">
           <div>
             <dt>Project</dt>

@@ -11,6 +11,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useRouter } from 'next/navigation'
 import { projects } from './content'
+import { caseList } from './data'
 
 // Scroll timeline across the pinned stage (0 to 1)
 const HERO_OUT = 0.1 // hero text starts to leave
@@ -47,11 +48,9 @@ export default function Stage({ mail }: { mail: string }) {
   const glowRef = useRef<HTMLDivElement>(null)
   const moreRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
-  const api = useRef<{ open: (i: number) => void; close: () => void; more: () => void } | null>(null)
+  const api = useRef<{ open: (i: number) => void; more: () => void } | null>(null)
   const [active, setActive] = useState(0)
   const [failed, setFailed] = useState(false)
-  const [detail, setDetail] = useState<number | null>(null)
-  const [overlayOn, setOverlayOn] = useState(false)
 
   useEffect(() => {
     const stage = stageRef.current!
@@ -668,45 +667,35 @@ export default function Stage({ mail }: { mail: string }) {
           },
         })
       },
+      // "View details": zoom into the laptop screen, then the project's case study page takes over
       open: (i) => {
         if (busy || !ready) return
+        const slug = caseList.find((c) => c.client === projects[i].name)?.slug
+        if (!slug) return
         busy = true
         lock(true)
-        setDetail(i)
+        const path = `/work/${slug}/`
+        router.prefetch(path)
+        sessionStorage.setItem('zyon-back', `${slug}|/#y${Math.round(window.scrollY)}`) // Back returns to this project
+        const pre = new Image()
+        pre.src = projects[i].image
+        pre.decode?.().catch(() => {})
         gsap.to(fill, {
           value: 1,
-          duration: 1,
+          duration: 1.1,
           ease: 'none',
           onUpdate: () => (dirty = true),
           onComplete: () => {
-            setOverlayOn(true)
-            busy = false
-          },
-        })
-      },
-      close: () => {
-        if (busy) return
-        busy = true
-        setOverlayOn(false)
-        gsap.to(fill, {
-          value: 0,
-          duration: 0.9,
-          delay: 0.25,
-          ease: 'none',
-          onUpdate: () => (dirty = true),
-          onComplete: () => {
-            lock(false)
-            setDetail(null)
-            busy = false
+            // The screenshot now fills the window: an identical full-window image bridges the page change
+            pre.className = 'handoff handoff-fade'
+            pre.setAttribute('aria-hidden', 'true')
+            pre.alt = ''
+            document.body.appendChild(pre)
+            requestAnimationFrame(() => requestAnimationFrame(() => router.push(path)))
           },
         })
       },
     }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') api.current?.close()
-    }
-    window.addEventListener('keydown', onKey)
-
     const ro = new ResizeObserver(() => {
       layout()
       if (!busy) ScrollTrigger.refresh() // never re-measure mid-zoom
@@ -715,7 +704,6 @@ export default function Stage({ mail }: { mail: string }) {
 
     return () => {
       window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('keydown', onKey)
       themeObserver.disconnect()
       canvas.removeEventListener('click', onCanvasClick)
       clearTimeout(safety)
@@ -732,7 +720,6 @@ export default function Stage({ mail }: { mail: string }) {
   }, [])
 
   const p = projects[active]
-  const d = detail === null ? null : projects[detail]
   return (
     <section ref={stageRef} className="stage" aria-label="Introduction and work">
       {/* Anchor where the camera has reached the screen: stage height 700vh, pin 100vh */}
@@ -819,42 +806,6 @@ export default function Stage({ mail }: { mail: string }) {
           </div>
         </div>
       </div>
-
-      {d && (
-        <div className={`detail${overlayOn ? ' on' : ''}`} role="dialog" aria-modal="true" aria-label={d.name}>
-          <div className="detail-scroll">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="detail-shot" src={d.image} alt={`${d.name} screenshot`} />
-            <div className="detail-body wrap">
-              <p className="counter">
-                {String(detail! + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
-              </p>
-              <h2>{d.name}</h2>
-              <p className="work-kind">{d.kind}</p>
-              <div className="detail-grid">
-                <p className="detail-summary">{d.summary}</p>
-                <ul className="detail-list">
-                  {d.details.map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-              </div>
-              <p className="work-stack">{d.stack}</p>
-              <div className="actions">
-                <a className="btn btn-light" href={d.url} target="_blank" rel="noreferrer">
-                  Open the live app
-                </a>
-                <button type="button" className="btn-text btn-text-light btn-reset" onClick={() => api.current?.close()}>
-                  Back to projects
-                </button>
-              </div>
-            </div>
-          </div>
-          <button type="button" className="btn btn-light btn-sm detail-close" onClick={() => api.current?.close()}>
-            Close
-          </button>
-        </div>
-      )}
     </section>
   )
 }

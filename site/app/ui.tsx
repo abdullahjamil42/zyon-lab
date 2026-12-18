@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import SiteFooter from './SiteFooter'
+import BackButton from './BackButton'
 import type { Faq } from './data'
 
 export function Sample() {
@@ -12,15 +13,12 @@ const homeHash: Record<string, string> = {
   Blog: '/#blog',
 }
 
-// Catalogue pages get one way out: back to the list, or to the section on the home page
+// Catalogue pages get one way out: back to the list, or to the section on the home page.
+// A case study opened with "View details" on the home page goes back there instead.
 export function Crumbs({ items }: { items: { href?: string; label: string }[] }) {
   const parent = [...items].reverse().find((i) => i.href)
   const href = parent?.href || homeHash[items[0]?.label] || '/'
-  return (
-    <Link href={href} className="back-btn">
-      <span aria-hidden="true">←</span> Back
-    </Link>
-  )
+  return <BackButton href={href} />
 }
 
 export function PageHero({

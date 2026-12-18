@@ -642,83 +642,9 @@ button.btn {
   transition: opacity 350ms var(--ease), transform 350ms var(--ease);
 }
 
-/* Details: the laptop screen becomes the page */
-.detail {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: var(--maroon);
-  color: var(--cream);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 450ms var(--ease);
-}
-.detail.on {
-  opacity: 1;
-  pointer-events: auto;
-}
-.detail-scroll {
-  height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.detail-shot {
-  display: block;
-  width: 100%;
-  height: 100vh;
-  object-fit: cover;
-}
-.detail-body {
-  padding-top: 96px;
-  padding-bottom: 128px;
-}
-.detail-body h2 {
-  margin-top: 16px;
-  font-size: clamp(40px, 5vw, 72px);
-  line-height: 1.05;
-  letter-spacing: -0.025em;
-}
-.detail-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 64px;
-  margin: 48px 0 32px;
-}
-.detail-summary {
-  font-size: 20px;
-  line-height: 1.5;
-  color: var(--cream);
-}
-.detail-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--line-light);
-}
-.detail-list li {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line-light);
-  color: var(--cream-2);
-}
-.detail-close {
-  position: fixed;
-  top: 16px;
-  right: 20px;
-  z-index: 41;
-}
 @media (max-width: 760px) {
   .hero-text {
     max-width: none;
-  }
-  .detail-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  .detail-shot {
-    height: auto;
-  }
-  .detail-body {
-    padding-top: 56px;
   }
 }
 
@@ -2153,4 +2079,26 @@ html {
 /* Returning to a point deep in the home page: hide the jump from the top */
 .arriving body {
   opacity: 0;
+}
+
+/* Zoom into a project: its screenshot fills the window, then dissolves into the case study page */
+.handoff-fade {
+  inset: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+  transform: scale(1.031); /* the 3D screen ends 3% past the window edges */
+}
+
+.case-cover {
+  height: 100vh;
+  margin-top: -116px; /* .page leaves room for the nav; the cover starts at the very top */
+}
+.case-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
