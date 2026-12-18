@@ -2118,6 +2118,14 @@ html {
   border-radius: 14px;
   box-shadow: 0 30px 60px -30px rgba(40, 4, 10, 0.45);
 }
+.case-ph {
+  aspect-ratio: 1966 / 1269;
+  margin: 0;
+  border-radius: 14px;
+}
+.case-hero .note {
+  margin-top: 20px;
+}
 @media (max-width: 900px) {
   .case-hero {
     grid-template-columns: 1fr;
