@@ -37,7 +37,7 @@ export default function NavScroll() {
     const contact = home ? document.getElementById('contact') : null
     const byPath = links.findIndex((a) => {
       const h = navLinks.find((l) => l.label === a.textContent)?.path || ''
-      return !home && h !== '/' && (pathname === h || pathname.startsWith(h + '/'))
+      return !home && h !== '' && h !== '/' && (pathname === h || pathname.startsWith(h + '/'))
     })
 
     let last = window.scrollY

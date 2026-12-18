@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 // Fonts load in the browser, so builds never wait on the network
 const fonts =
-  'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono&family=Anton&display=swap'
+  'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono&family=Anton&display=swap'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

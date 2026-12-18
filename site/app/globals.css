@@ -135,36 +135,40 @@ a {
 }
 
 /* Buttons */
+/* Buttons: --bc is the fill, --bt the label. On hover they go hollow: transparent, with the fill colour as label and border. */
 .btn {
+  --bc: var(--red);
+  --bt: var(--cream);
   display: inline-flex;
   align-items: center;
   height: 48px;
-  padding: 0 20px;
+  padding: 0 18px;
+  border: 2px solid var(--bc);
   border-radius: var(--r-control);
-  background: var(--red);
-  color: var(--cream);
+  background: var(--bc);
+  color: var(--bt);
   font-weight: 500;
   font-size: 15px;
   text-decoration: none;
-  transition: background-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+  transition: background-color 250ms var(--ease), color 250ms var(--ease), border-color 250ms var(--ease),
+    transform var(--fast) var(--ease);
 }
-.btn:hover {
-  background: var(--maroon);
+.btn:hover,
+.btn:focus-visible {
+  background: transparent;
+  color: var(--bc);
 }
 .btn:active {
   transform: scale(0.98);
 }
 .btn-sm {
   height: 40px;
-  padding: 0 16px;
+  padding: 0 14px;
   font-size: 14px;
 }
 .btn-light {
-  background: var(--cream);
-  color: var(--maroon);
-}
-.btn-light:hover {
-  background: #e4d2c0;
+  --bc: var(--cream);
+  --bt: var(--maroon);
 }
 .btn-text {
   font-weight: 500;
@@ -246,9 +250,40 @@ a {
   animation: enter 800ms var(--ease) 700ms both;
 }
 .hero h1 {
-  font-size: clamp(40px, 4.6vw, 68px);
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  font-size: clamp(52px, 6.6vw, 104px);
+  line-height: 0.98;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.hero-text {
+  max-width: min(760px, 52vw);
+}
+/* Letters turn hollow on hover: the fill fades out and the same colour stays as an outline.
+   The outline has its own colour variable, because currentColor would fade out with the fill. */
+.hero h1 {
+  --hc: var(--ink);
+}
+.hero h1 .hch {
+  display: inline-block;
+  color: var(--hc);
+  -webkit-text-stroke: 0.02em var(--hc);
+  paint-order: stroke fill;
+  transition: color 380ms var(--ease), -webkit-text-stroke-width 380ms var(--ease);
+}
+/* Hollow = filled with the page colour and drawn under the stroke (paint-order), so the font's overlapping
+   inner contours stay hidden and only the clean outer outline shows */
+.hero h1 .hch:hover {
+  color: var(--nav-bg, var(--sage));
+  -webkit-text-stroke-width: 0.06em;
+  transition-duration: 120ms;
+}
+.hero h1 .word {
+  padding-inline: 0.03em;
+  margin-inline: -0.03em;
+}
+.hero h1 .hl {
+  --hc: var(--red);
+  color: var(--red);
 }
 .hero-sub {
   margin-top: 24px;
@@ -533,7 +568,7 @@ a {
     padding-top: 112px;
   }
   .hero h1 {
-    font-size: 38px;
+    font-size: 52px;
   }
   .hero-sub {
     margin-top: 16px;
@@ -586,16 +621,17 @@ a {
   align-items: center;
   gap: 20px;
 }
-button.btn,
+button.btn {
+  cursor: pointer;
+  font-family: inherit;
+}
 .btn-reset {
   border: 0;
   cursor: pointer;
   font-family: inherit;
   background-color: transparent;
 }
-button.btn-light {
-  background: var(--cream);
-}
+
 .btn-reset {
   padding: 0;
 }
@@ -963,13 +999,11 @@ button.btn-light {
   color: var(--ink-2);
 }
 [data-theme='dark'] .btn {
-  background: var(--cream);
-  color: var(--maroon);
-}
-[data-theme='dark'] .btn:hover {
-  background: #e4d2c0;
+  --bc: var(--cream);
+  --bt: var(--maroon);
 }
 [data-theme='dark'] .hero h1 .hl {
+  --hc: #94958d;
   color: #94958d;
 }
 [data-theme='dark'] .eyebrow-dot {
@@ -1289,8 +1323,8 @@ html.is-theme-wiping::view-transition-new(root) {
   background: rgba(60, 3, 10, 0.08);
 }
 :root[data-theme].nav-dark:not(.nav-contact) .nav .btn {
-  background: var(--red);
-  color: var(--cream);
+  --bc: var(--red);
+  --bt: var(--cream);
 }
 
 /* ---------- Inner pages ---------- */
@@ -1953,10 +1987,19 @@ html.is-theme-wiping::view-transition-new(root) {
   background: rgba(215, 192, 169, 0.08);
 }
 .mobile-menu .mobile-menu-cta {
+  --bc: var(--red);
+  --bt: var(--cream);
   margin-top: 8px;
-  background: var(--red);
-  color: var(--cream);
+  padding: 14px 16px;
+  border: 2px solid var(--bc);
+  background: var(--bc);
+  color: var(--bt);
   text-align: center;
+  transition: background-color 250ms var(--ease), color 250ms var(--ease);
+}
+.mobile-menu .mobile-menu-cta:hover {
+  background: transparent;
+  color: var(--bc);
 }
 
 @media (max-width: 1040px) {

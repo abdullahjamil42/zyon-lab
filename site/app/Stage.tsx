@@ -37,7 +37,7 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
-const headline = 'AI agents and web apps that take work off your team'
+const headline = 'AI that does the busywork.'
 
 export default function Stage({ mail }: { mail: string }) {
   const stageRef = useRef<HTMLElement>(null)
@@ -755,8 +755,14 @@ export default function Stage({ mail }: { mail: string }) {
             <h1 aria-label={headline}>
               {headline.split(' ').map((w, i) => (
                 <Fragment key={i}>
-                  <span className={`word${i >= 5 ? ' hl' : ''}`} aria-hidden="true">
-                    <span style={{ ['--i' as string]: i }}>{w}</span>
+                  <span className={`word${i >= 4 ? ' hl' : ''}`} aria-hidden="true">
+                    <span style={{ ['--i' as string]: i }}>
+                      {Array.from(w).map((ch, k) => (
+                        <span className="hch" key={k}>
+                          {ch}
+                        </span>
+                      ))}
+                    </span>
                   </span>{' '}
                 </Fragment>
               ))}
