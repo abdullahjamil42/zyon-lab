@@ -360,12 +360,11 @@ a {
   z-index: -1;
   border-radius: var(--r-card);
   background: var(--maroon);
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 420ms var(--ease);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
 }
 .row:hover::before {
-  transform: scaleY(1);
+  opacity: 1;
 }
 .row h3,
 .row p,
@@ -1070,7 +1069,7 @@ html.is-theme-wiping::view-transition-new(root) {
   transition: opacity 700ms var(--ease);
 }
 
-/* Process cards share the row hover: a cream fill sweeps up from the bottom, text turns maroon */
+/* Process cards share the row hover: a cream fill fades in, text turns maroon */
 .pstep {
   isolation: isolate;
 }
@@ -1080,12 +1079,11 @@ html.is-theme-wiping::view-transition-new(root) {
   inset: 0;
   z-index: -1;
   background: var(--cream);
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 420ms var(--ease);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
 }
 .pstep:hover::before {
-  transform: scaleY(1);
+  opacity: 1;
 }
 .pstep h3,
 .pstep p {
