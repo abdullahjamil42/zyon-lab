@@ -156,7 +156,7 @@ export default function Stage({ mail }: { mail: string }) {
       tintMat.color.set(dark ? '#1a0306' : '#5f6059')
       tintMat.alphaMap = dark ? darkAlpha : lightAlpha
       tintMat.needsUpdate = true
-      glowLight.color.set(dark ? '#b9c4ff' : '#fff1e0')
+      glowLight.color.set(dark ? '#e6c9a6' : '#fff1e0')
       glowLight.intensity = dark ? 6 : 3
       spotLight.intensity = dark ? 120 : 90
       scene.environmentIntensity = dark ? 0.18 : 0.7
@@ -323,7 +323,7 @@ export default function Stage({ mail }: { mail: string }) {
         spot.shadow.mapSize.set(2048, 2048)
         spot.shadow.radius = 6
         RectAreaLightUniformsLib.init()
-        const glow = new THREE.RectAreaLight('#b9c4ff', 6, 2.9, 1.8)
+        const glow = new THREE.RectAreaLight('#e6c9a6', 6, 2.9, 1.8)
         glow.position.copy(screenCenter).add(new THREE.Vector3(0, 0.1, 0.25))
         glow.lookAt(screenCenter.x, floorY, screenCenter.z + 3)
         glowLight = glow
