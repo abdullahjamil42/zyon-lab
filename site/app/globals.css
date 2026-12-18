@@ -77,7 +77,12 @@ a {
   padding: 0 32px;
   color: var(--ink);
   background: var(--nav-bg, var(--sage));
-  transition: color var(--fast) var(--ease);
+  transition: color var(--fast) var(--ease), transform 700ms var(--ease), opacity 500ms var(--ease);
+}
+.detail-open .nav {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
 }
 .nav-contact .nav {
   background: var(--maroon);
@@ -594,7 +599,7 @@ button.btn-light {
   color: var(--cream);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 250ms var(--ease);
+  transition: opacity 450ms var(--ease);
 }
 .detail.on {
   opacity: 1;

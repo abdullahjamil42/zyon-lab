@@ -575,6 +575,7 @@ export default function Stage({ mail }: { mail: string }) {
     const lock = (on: boolean) => {
       document.documentElement.style.overflow = on ? 'hidden' : ''
       stage.classList.toggle('is-detail', on)
+      document.documentElement.classList.toggle('detail-open', on) // nav glides away with the zoom
     }
     api.current = {
       open: (i) => {
